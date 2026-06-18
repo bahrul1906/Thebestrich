@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHICH SIDE ACTUALLY HAS THE MONEY?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --btc: #F7931A;
+      --eth: #627EEA;
+      --white: #FFFFFF;
+      --muted: rgba(255,255,255,0.35);
+      --border: rgba(255,255,255,0.07);
+      --bg: #000000;
+      --card: #0A0A0A;
+      --card2: #0D0D0D;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 56px 20px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 6vw, 72px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--btc) 0%, #fff 40%, #fff 60%, var(--eth) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subheadline {
+      margin-top: 14px;
+      font-size: clamp(13px, 2vw, 16px);
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── WAR METER ── */
+    .war-meter-wrap {
+      position: relative;
+      z-index: 1;
+      padding: 20px 24px 0;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .war-meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .war-meter-labels span:first-child { color: var(--btc); }
+    .war-meter-labels span:last-child { color: var(--eth); text-align: right; }
+
+    .war-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .war-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--btc), var(--eth));
+      border-radius: 2px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── BATTLE ARENA ── */
+    .arena {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: 0;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .divider-line {
+      background: linear-gradient(180deg, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+      margin: 40px 0;
+    }
+
+    /* ── COLUMN ── */
+    .side {
+      padding: 40px 32px;
+    }
+
+    .side--btc { padding-right: 48px; }
+    .side--eth { padding-left: 48px; }
+
+    .side-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .side--btc .side-tag { color: var(--btc); }
+    .side--eth .side-tag { color: var(--eth); }
+
+    .side-name {
+      font-size: clamp(20px, 3.5vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 32px;
+    }
+
+    /* SCORE BLOCK */
+    .score-block {
+      margin-bottom: 28px;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .score-value {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      transition: all 0.4s ease;
+    }
+
+    .side--btc .score-value { color: var(--btc); text-shadow: 0 0 40px rgba(247,147,26,0.4); }
+    .side--eth .score-value { color: var(--eth); text-shadow: 0 0 40px rgba(98,126,234,0.4); }
+
+    .score-bump {
+      animation: bump 0.5s ease;
+    }
+
+    @keyframes bump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    /* KING BLOCK */
+    .king-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 28px;
+    }
+
+    .king-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 6px;
+    }
+
+    .king-crown { font-size: 18px; margin-right: 4px; }
+
+    .king-name {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .king-amount {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* SUPPORT BUTTON */
+    .btn-support {
+      display: block;
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-support::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-support:hover::after { opacity: 1; }
+    .btn-support:active { transform: scale(0.98); }
+
+    .btn-support--btc {
+      background: var(--btc);
+      color: #000;
+      box-shadow: 0 0 24px rgba(247,147,26,0.35);
+    }
+
+    .btn-support--btc:hover {
+      box-shadow: 0 0 40px rgba(247,147,26,0.6);
+    }
+
+    .btn-support--eth {
+      background: var(--eth);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(98,126,234,0.35);
+    }
+
+    .btn-support--eth:hover {
+      box-shadow: 0 0 40px rgba(98,126,234,0.6);
+    }
+
+    /* SELECTED STATE */
+    .side.is-selected {
+      position: relative;
+    }
+
+    .side--btc.is-selected::before {
+      content: '▸ FIGHTING FOR';
+      position: absolute;
+      top: 40px;
+      right: 60px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--btc);
+      letter-spacing: 0.15em;
+    }
+
+    .side--eth.is-selected::before {
+      content: '▸ FIGHTING FOR';
+      position: absolute;
+      top: 40px;
+      left: 60px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--eth);
+      letter-spacing: 0.15em;
+    }
+
+    /* ── FORM SECTION ── */
+    .form-section {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    .form-header {
+      text-align: center;
+      padding: 48px 0 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-header h2 {
+      font-size: clamp(22px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .form-header p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .form-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    /* SIDE SELECTOR */
+    .side-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .side-btn {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+    }
+
+    .side-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--white); }
+
+    .side-btn.active-btc {
+      border-color: var(--btc);
+      color: var(--btc);
+      background: rgba(247,147,26,0.07);
+      box-shadow: 0 0 16px rgba(247,147,26,0.15);
+    }
+
+    .side-btn.active-eth {
+      border-color: var(--eth);
+      color: var(--eth);
+      background: rgba(98,126,234,0.07);
+      box-shadow: 0 0 16px rgba(98,126,234,0.15);
+    }
+
+    /* FORM FIELDS */
+    .field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: span 2; }
+
+    .field label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .field input,
+    .field textarea {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+      resize: none;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(255,255,255,0.18); }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(255,255,255,0.25);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.04);
+    }
+
+    .field input[type="number"]::-webkit-inner-spin-button { display: none; }
+
+    /* SUBMIT */
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 8px;
+      background: var(--white);
+      color: #000;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-submit:hover { background: rgba(255,255,255,0.88); }
+    .btn-submit:active { transform: scale(0.99); }
+
+    .btn-submit.btc-mode {
+      background: var(--btc);
+      color: #000;
+      box-shadow: 0 0 24px rgba(247,147,26,0.4);
+    }
+
+    .btn-submit.eth-mode {
+      background: var(--eth);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(98,126,234,0.4);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--white);
+      z-index: 999;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── SOL WALLET ── */
+    .wallet-section {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+
+    .wallet-card {
+      background: linear-gradient(135deg, rgba(153,69,255,0.08) 0%, rgba(20,241,149,0.08) 100%);
+      border: 1px solid rgba(153,69,255,0.25);
+      border-radius: 16px;
+      padding: 28px 32px;
+      text-align: center;
+    }
+
+    .wallet-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #14F195;
+      margin-bottom: 10px;
+    }
+
+    .wallet-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .wallet-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .wallet-address-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 12px 16px;
+      justify-content: space-between;
+    }
+
+    .wallet-address {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: #14F195;
+      word-break: break-all;
+      text-align: left;
+      flex: 1;
+    }
+
+    .btn-copy {
+      background: rgba(20,241,149,0.12);
+      border: 1px solid rgba(20,241,149,0.25);
+      border-radius: 6px;
+      color: #14F195;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-copy:hover {
+      background: rgba(20,241,149,0.22);
+    }
+
+    /* ── LEADERBOARD ── */
+    .leaderboard {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .lb-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .lb-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 16px;
+    }
+
+    .lb-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .lb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .lb-rank {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      width: 24px;
+    }
+
+    .lb-donor { flex: 1; font-weight: 500; margin: 0 10px; }
+    .lb-amt { font-family: 'Space Mono', monospace; font-size: 12px; }
+
+    .lb-btc .lb-amt { color: var(--btc); }
+    .lb-eth .lb-amt { color: var(--eth); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 24px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: rgba(255,255,255,0.2);
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .arena {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+
+      .divider-line {
+        height: 1px;
+        width: 100%;
+        margin: 0;
+        background: linear-gradient(90deg, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+      }
+
+      .side--btc { padding: 32px 16px 24px; }
+      .side--eth { padding: 24px 16px 32px; }
+      .side--btc.is-selected::before,
+      .side--eth.is-selected::before { display: none; }
+
+      .field-group { grid-template-columns: 1fr; }
+      .field.full { grid-column: span 1; }
+
+      .leaderboard { grid-template-columns: 1fr; }
+
+      .form-card { padding: 24px 18px; }
+
+      .wallet-address-wrap { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .btn-copy { align-self: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <p class="eyebrow">🌐 Global Crypto Ego Battle · Live Scoreboard</p>
+    <h1>WHICH SIDE ACTUALLY HAS THE MONEY?</h1>
+    <p class="subheadline">Stop arguing in comment sections. Put your money where your mouth is — or stay quiet forever.</p>
+  </header>
+
+  <!-- WAR METER -->
+  <div class="war-meter-wrap">
+    <div class="war-meter-labels">
+      <span id="btc-pct">BTC 50%</span>
+      <span>⚔ WAR METER ⚔</span>
+      <span id="eth-pct">50% ETH</span>
+    </div>
+    <div class="war-bar">
+      <div class="war-fill" id="war-fill"></div>
+    </div>
+  </div>
+
+  <!-- BATTLE ARENA -->
+  <div class="arena">
+
+    <!-- BTC SIDE -->
+    <div class="side side--btc" id="side-btc-col">
+      <div class="side-tag">⚡ Camp One</div>
+      <div class="side-name">BITCOIN<br>MAXIMALISTS</div>
+
+      <div class="score-block">
+        <div class="score-label">Total Raised</div>
+        <div class="score-value" id="btc-score">$12,450</div>
+      </div>
+
+      <div class="king-block">
+        <div class="king-label">👑 The King</div>
+        <div class="king-name" id="btc-king-name">
+          <span class="king-crown">₿</span>
+          <span>SatoshiGhost.btc</span>
+        </div>
+        <div class="king-amount" id="btc-king-amt">Highest: $3,200</div>
+      </div>
+
+      <button class="btn-support btn-support--btc" onclick="selectSide('btc')">
+        ⚡ SUPPORT THIS SIDE
+      </button>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="divider-line"></div>
+
+    <!-- ETH SIDE -->
+    <div class="side side--eth" id="side-eth-col">
+      <div class="side-tag">💎 Camp Two</div>
+      <div class="side-name">ETHEREUM<br>WHALES</div>
+
+      <div class="score-block">
+        <div class="score-label">Total Raised</div>
+        <div class="score-value" id="eth-score">$11,870</div>
+      </div>
+
+      <div class="king-block">
+        <div class="king-label">👑 The King</div>
+        <div class="king-name" id="eth-king-name">
+          <span class="king-crown">Ξ</span>
+          <span>VitalikShadow.eth</span>
+        </div>
+        <div class="king-amount" id="eth-king-amt">Highest: $2,900</div>
+      </div>
+
+      <button class="btn-support btn-support--eth" onclick="selectSide('eth')">
+        💎 SUPPORT THIS SIDE
+      </button>
+    </div>
+
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="leaderboard" id="leaderboard-section">
+    <div class="lb-card lb-btc">
+      <div class="lb-title">⚡ BTC Donors</div>
+      <div class="lb-list" id="btc-lb">
+        <div class="lb-item"><span class="lb-rank">#1</span><span class="lb-donor">SatoshiGhost.btc</span><span class="lb-amt">$3,200</span></div>
+        <div class="lb-item"><span class="lb-rank">#2</span><span class="lb-donor">HodlKing99</span><span class="lb-amt">$2,100</span></div>
+        <div class="lb-item"><span class="lb-rank">#3</span><span class="lb-donor">DigitalGoldBro</span><span class="lb-amt">$1,500</span></div>
+      </div>
+    </div>
+    <div class="lb-card lb-eth">
+      <div class="lb-title">💎 ETH Donors</div>
+      <div class="lb-list" id="eth-lb">
+        <div class="lb-item"><span class="lb-rank">#1</span><span class="lb-donor">VitalikShadow.eth</span><span class="lb-amt">$2,900</span></div>
+        <div class="lb-item"><span class="lb-rank">#2</span><span class="lb-donor">GasFeeSurvivor</span><span class="lb-amt">$2,200</span></div>
+        <div class="lb-item"><span class="lb-rank">#3</span><span class="lb-donor">DeFiDegen420</span><span class="lb-amt">$1,800</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONATION FORM -->
+  <div class="form-section">
+    <div class="form-header">
+      <h2>PLACE YOUR BET</h2>
+      <p>Fill out the form. Your score updates instantly. No excuses.</p>
+    </div>
+
+    <div class="form-card">
+      <!-- SIDE SELECTOR -->
+      <div class="side-selector">
+        <button class="side-btn" id="select-btc" onclick="selectSide('btc')">⚡ Bitcoin Maxis</button>
+        <button class="side-btn" id="select-eth" onclick="selectSide('eth')">💎 Ethereum Whales</button>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <label>Your Name / Alias</label>
+          <input type="text" id="f-name" placeholder="SatoshiGhost" maxlength="32" />
+        </div>
+        <div class="field">
+          <label>Amount (USD)</label>
+          <input type="number" id="f-amount" placeholder="500" min="1" />
+        </div>
+        <div class="field full">
+          <label>Social Media Link</label>
+          <input type="text" id="f-social" placeholder="twitter.com/yourhandle" />
+        </div>
+        <div class="field full">
+          <label>Trash Talk (optional)</label>
+          <textarea id="f-trash" rows="3" placeholder="Say something they'll remember..."></textarea>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btn-submit" onclick="submitDonation()">
+        CHOOSE A SIDE FIRST →
+      </button>
+    </div>
+  </div>
+
+  <!-- SOL WALLET -->
+  <div class="wallet-section">
+    <div class="wallet-card">
+      <div class="wallet-eyebrow">🟣 Solana · Send SOL Directly</div>
+      <div class="wallet-title">Fuel The War With SOL</div>
+      <div class="wallet-sub">Send SOL to this wallet to support the battle treasury. Every lamport counts.</div>
+      <div class="wallet-address-wrap">
+        <div class="wallet-address" id="sol-address">27iPS4o5CP9YseY8WENCGJcdARVLC5aDCCR72DnQCkJX</div>
+        <button class="btn-copy" onclick="copyWallet()">COPY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    CRYPTO WAR · NOT FINANCIAL ADVICE · JUST EGO · &copy; 2026
+  </footer>
+
+<script>
+  /* ── STATE ── */
+  const state = {
+    btc: {
+      total: 12450,
+      donors: [
+        { name: 'SatoshiGhost.btc', amount: 3200, social: '' },
+        { name: 'HodlKing99',       amount: 2100, social: '' },
+        { name: 'DigitalGoldBro',   amount: 1500, social: '' },
+      ]
+    },
+    eth: {
+      total: 11870,
+      donors: [
+        { name: 'VitalikShadow.eth', amount: 2900, social: '' },
+        { name: 'GasFeeSurvivor',    amount: 2200, social: '' },
+        { name: 'DeFiDegen420',      amount: 1800, social: '' },
+      ]
+    },
+    selectedSide: null
+  };
+
+  /* ── SIDE SELECTION ── */
+  function selectSide(side) {
+    state.selectedSide = side;
+
+    // Column highlight
+    document.getElementById('side-btc-col').classList.toggle('is-selected', side === 'btc');
+    document.getElementById('side-eth-col').classList.toggle('is-selected', side === 'eth');
+
+    // Selector buttons
+    const btnBtc = document.getElementById('select-btc');
+    const btnEth = document.getElementById('select-eth');
+    btnBtc.className = 'side-btn' + (side === 'btc' ? ' active-btc' : '');
+    btnEth.className = 'side-btn' + (side === 'eth' ? ' active-eth' : '');
+
+    // Submit button color
+    const submitBtn = document.getElementById('btn-submit');
+    submitBtn.className = 'btn-submit ' + (side === 'btc' ? 'btc-mode' : 'eth-mode');
+    submitBtn.textContent = side === 'btc'
+      ? '⚡ SEND IT FOR BITCOIN'
+      : '💎 SEND IT FOR ETHEREUM';
+
+    // Scroll to form
+    document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ── SUBMIT DONATION ── */
+  function submitDonation() {
+    const side   = state.selectedSide;
+    const name   = document.getElementById('f-name').value.trim();
+    const amount = parseFloat(document.getElementById('f-amount').value);
+    const social = document.getElementById('f-social').value.trim();
+    const trash  = document.getElementById('f-trash').value.trim();
+
+    if (!side) { showToast('⚠ Choose a side first!'); return; }
+    if (!name) { showToast('⚠ Enter your name or alias'); return; }
+    if (!amount || amount <= 0) { showToast('⚠ Enter a valid amount'); return; }
+
+    // Update state
+    state[side].total += amount;
+    state[side].donors.push({ name, amount, social });
+    state[side].donors.sort((a, b) => b.amount - a.amount);
+
+    // Render
+    renderScores();
+    renderLeaderboard(side);
+    updateWarMeter();
+
+    // Toast
+    const emoji = side === 'btc' ? '⚡' : '💎';
+    showToast(`${emoji} ${name} dropped $${amount.toLocaleString()} for ${side.toUpperCase()}!`);
+
+    // Trash talk toast
+    if (trash) {
+      setTimeout(() => showToast(`💬 "${trash.slice(0, 60)}${trash.length > 60 ? '…' : ''}"`), 2000);
+    }
+
+    // Clear form
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-amount').value = '';
+    document.getElementById('f-social').value = '';
+    document.getElementById('f-trash').value = '';
+  }
+
+  /* ── RENDER SCORES ── */
+  function renderScores() {
+    ['btc', 'eth'].forEach(s => {
+      const el = document.getElementById(`${s}-score`);
+      el.textContent = '$' + state[s].total.toLocaleString();
+      el.classList.remove('score-bump');
+      void el.offsetWidth; // reflow
+      el.classList.add('score-bump');
+
+      const top = state[s].donors[0];
+      if (top) {
+        const kingEl = document.getElementById(`${s}-king-name`);
+        const symbol = s === 'btc' ? '₿' : 'Ξ';
+        kingEl.innerHTML = `<span class="king-crown">${symbol}</span><span>${escHtml(top.name)}</span>`;
+        document.getElementById(`${s}-king-amt`).textContent = `Highest: $${top.amount.toLocaleString()}`;
+      }
+    });
+  }
+
+  /* ── RENDER LEADERBOARD ── */
+  function renderLeaderboard(side) {
+    const el = document.getElementById(`${side}-lb`);
+    el.innerHTML = state[side].donors.slice(0, 5).map((d, i) =>
+      `<div class="lb-item">
+        <span class="lb-rank">#${i+1}</span>
+        <span class="lb-donor">${escHtml(d.name)}</span>
+        <span class="lb-amt">$${d.amount.toLocaleString()}</span>
+      </div>`
+    ).join('');
+  }
+
+  /* ── WAR METER ── */
+  function updateWarMeter() {
+    const total = state.btc.total + state.eth.total;
+    const btcPct = total === 0 ? 50 : Math.round((state.btc.total / total) * 100);
+    const ethPct = 100 - btcPct;
+
+    document.getElementById('war-fill').style.width = btcPct + '%';
+    document.getElementById('btc-pct').textContent = `BTC ${btcPct}%`;
+    document.getElementById('eth-pct').textContent = `${ethPct}% ETH`;
+  }
+
+  /* ── COPY WALLET ── */
+  function copyWallet() {
+    const addr = document.getElementById('sol-address').textContent;
+    navigator.clipboard.writeText(addr).then(() => {
+      showToast('🟣 SOL address copied!');
+    }).catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = addr;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('🟣 SOL address copied!');
+    });
+  }
+
+  /* ── TOAST ── */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  /* ── ESCAPE HTML ── */
+  function escHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  /* ── INIT ── */
+  renderScores();
+  updateWarMeter();
+</script>
+</body>
+</html>
